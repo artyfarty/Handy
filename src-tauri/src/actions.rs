@@ -47,6 +47,10 @@ pub trait ShortcutAction: Send + Sync {
 // Transcribe Action
 struct TranscribeAction {
     post_process: bool,
+    /// When true, this dictation prepends the configured transcription prefix
+    /// marker to its output (used by the dedicated "transcribe_with_prefix"
+    /// shortcut). Independent of the global "always add prefix" setting.
+    prefix: bool,
 }
 
 /// Field name for structured output JSON schema
@@ -512,6 +516,7 @@ impl ShortcutAction for TranscribeAction {
 
         let binding_id = binding_id.to_string(); // Clone binding_id for the async task
         let post_process = self.post_process;
+        let prefix = self.prefix;
 
         tauri::async_runtime::spawn(async move {
             let _guard = FinishGuard(ah.clone());
@@ -605,7 +610,22 @@ impl ShortcutAction for TranscribeAction {
                             } else {
                                 let ah_clone = ah.clone();
                                 let paste_time = Instant::now();
-                                let final_text = processed.final_text;
+                                // Prepend the marker when this dictation requested the
+                                // prefix (dedicated shortcut) or the global "always add
+                                // prefix" setting is enabled.
+                                let final_text = {
+                                    let settings = get_settings(&ah);
+                                    if (prefix || settings.transcription_prefix_enabled)
+                                        && !settings.transcription_prefix.is_empty()
+                                    {
+                                        format!(
+                                            "{}{}",
+                                            settings.transcription_prefix, processed.final_text
+                                        )
+                                    } else {
+                                        processed.final_text
+                                    }
+                                };
                                 ah.run_on_main_thread(move || {
                                     match utils::paste(final_text, ah_clone.clone()) {
                                         Ok(()) => debug!(
@@ -703,11 +723,22 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
         "transcribe".to_string(),
         Arc::new(TranscribeAction {
             post_process: false,
+            prefix: false,
         }) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "transcribe_with_post_process".to_string(),
-        Arc::new(TranscribeAction { post_process: true }) as Arc<dyn ShortcutAction>,
+        Arc::new(TranscribeAction {
+            post_process: true,
+            prefix: false,
+        }) as Arc<dyn ShortcutAction>,
+    );
+    map.insert(
+        "transcribe_with_prefix".to_string(),
+        Arc::new(TranscribeAction {
+            post_process: false,
+            prefix: true,
+        }) as Arc<dyn ShortcutAction>,
     );
     map.insert(
         "cancel".to_string(),

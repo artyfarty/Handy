@@ -1,0 +1,22 @@
+name: "Windows Build (unsigned, personal)"
+
+# Manually-dispatchable Windows-only build for the personal fork. Produces an
+# unsigned NSIS .exe / MSI installer as a downloadable artifact, without any
+# code-signing secrets. Not for upstream — built off feature branches to get a
+# testable Windows installer from CI.
+
+on: workflow_dispatch
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    uses: ./.github/workflows/build.yml
+    with:
+      platform: "windows-latest"
+      target: "x86_64-pc-windows-msvc"
+      build-args: ""
+      sign-binaries: false
+      asset-prefix: "handy-personal"
+      upload-artifacts: true
+    secrets: inherit

@@ -430,6 +430,15 @@ pub struct AppSettings {
     pub whisper_gpu_device: i32,
     #[serde(default)]
     pub extra_recording_buffer_ms: u64,
+    /// Marker text prepended to transcribed output (e.g. "(voice input, may contain typos) ").
+    #[serde(default)]
+    pub transcription_prefix: String,
+    /// Whether the transcription prefix is applied to output.
+    #[serde(default)]
+    pub transcription_prefix_enabled: bool,
+    /// Hide the window to the system tray when the user minimizes it (instead of the taskbar).
+    #[serde(default)]
+    pub minimize_to_tray: bool,
 }
 
 fn default_model() -> String {
@@ -753,6 +762,20 @@ pub fn get_default_settings() -> AppSettings {
             current_binding: default_post_process_shortcut.to_string(),
         },
     );
+    // Unbound by default so it never clashes with an existing shortcut; the user
+    // assigns a key in Settings. When triggered, this dictation prepends the
+    // configured transcription prefix marker (see TranscribeAction.prefix).
+    bindings.insert(
+        "transcribe_with_prefix".to_string(),
+        ShortcutBinding {
+            id: "transcribe_with_prefix".to_string(),
+            name: "Transcribe with Prefix".to_string(),
+            description: "Converts your speech into text and prepends the transcription prefix marker."
+                .to_string(),
+            default_binding: String::new(),
+            current_binding: String::new(),
+        },
+    );
     bindings.insert(
         "cancel".to_string(),
         ShortcutBinding {
@@ -814,6 +837,9 @@ pub fn get_default_settings() -> AppSettings {
         ort_accelerator: OrtAcceleratorSetting::default(),
         whisper_gpu_device: default_whisper_gpu_device(),
         extra_recording_buffer_ms: 0,
+        transcription_prefix: String::new(),
+        transcription_prefix_enabled: false,
+        minimize_to_tray: false,
     }
 }
 

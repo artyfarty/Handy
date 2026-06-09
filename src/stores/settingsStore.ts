@@ -86,6 +86,12 @@ const settingUpdaters: {
   start_hidden: (value) => commands.changeStartHiddenSetting(value as boolean),
   autostart_enabled: (value) =>
     commands.changeAutostartSetting(value as boolean),
+  transcription_prefix: (value) =>
+    commands.changeTranscriptionPrefixSetting(value as string),
+  transcription_prefix_enabled: (value) =>
+    commands.changeTranscriptionPrefixEnabledSetting(value as boolean),
+  minimize_to_tray: (value) =>
+    commands.changeMinimizeToTraySetting(value as boolean),
   update_checks_enabled: (value) =>
     commands.changeUpdateChecksSetting(value as boolean),
   push_to_talk: (value) => commands.changePttSetting(value as boolean),

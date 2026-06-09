@@ -332,6 +332,9 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_sound_theme_setting,
             shortcut::change_start_hidden_setting,
             shortcut::change_autostart_setting,
+            shortcut::change_transcription_prefix_setting,
+            shortcut::change_transcription_prefix_enabled_setting,
+            shortcut::change_minimize_to_tray_setting,
             shortcut::change_translate_to_english_setting,
             shortcut::change_selected_language_setting,
             shortcut::change_overlay_position_setting,
@@ -593,6 +596,25 @@ pub fn run(cli_args: CliArgs) {
                         }
                     }
                     // No tray: keep the dock icon visible so the user can reopen
+                }
+            }
+            tauri::WindowEvent::Resized(_) => {
+                // Minimize-to-tray: when the user minimizes a visible window and the
+                // setting is enabled, hide it to the tray instead of leaving it in the
+                // taskbar. The `is_visible` guard prevents a re-hide loop while the
+                // window is being restored from the tray (show_main_window unminimizes
+                // a still-hidden window, which fires a Resized event). Checking the
+                // window state first avoids reading settings on every normal resize.
+                if let (Ok(true), Ok(true)) = (window.is_minimized(), window.is_visible()) {
+                    let app_handle = window.app_handle();
+                    let settings = get_settings(&app_handle);
+                    let tray_available =
+                        settings.show_tray_icon && !app_handle.state::<CliArgs>().no_tray;
+                    if settings.minimize_to_tray && tray_available {
+                        if let Err(e) = window.hide() {
+                            log::error!("Failed to hide window to tray on minimize: {}", e);
+                        }
+                    }
                 }
             }
             tauri::WindowEvent::ThemeChanged(theme) => {

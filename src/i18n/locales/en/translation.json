@@ -176,6 +176,10 @@
           "transcribe_with_post_process": {
             "name": "Post-Processing Hotkey",
             "description": "Optional: A dedicated hotkey that always applies AI post-processing to your transcription."
+          },
+          "transcribe_with_prefix": {
+            "name": "Prefix Hotkey",
+            "description": "Optional: A dedicated hotkey that prepends the transcription prefix marker to your transcription."
           }
         },
         "errors": {
@@ -281,6 +285,17 @@
       "showTrayIcon": {
         "label": "Show Tray Icon",
         "description": "Display the Handy icon in the system tray."
+      },
+      "minimizeToTray": {
+        "label": "Minimize to Tray",
+        "description": "When you minimize the window, hide it to the system tray instead of the taskbar. Requires the tray icon to be enabled."
+      },
+      "transcriptionPrefix": {
+        "label": "Transcription Prefix",
+        "description": "A marker prepended to transcribed text, e.g. \"(voice input, may contain typos) \", so recipients know it was dictated.",
+        "placeholder": "(voice input, may contain typos) ",
+        "alwaysLabel": "Always Add Prefix",
+        "alwaysDescription": "Prepend the prefix to every transcription. When off, the prefix is only added by the dedicated Prefix hotkey below."
       },
       "overlay": {
         "title": "Overlay Position",
